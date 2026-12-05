@@ -6,6 +6,12 @@ OpenSCAD で設計し直し、3D プリンタで作ったときの記録。設�
 
 ![出来上がりのモデル](docs/pole_cap.png)
 
+## 元の部品
+
+劣化して割れ、側壁が半分ほど欠けたキャップ。AI に渡した写真はこの 3 枚。
+
+<img src="docs/broken_inside.jpg" alt="内側から見た元のキャップ" width="260"> <img src="docs/broken_side.jpg" alt="横から見た元のキャップ（側壁が大きく欠けている）" width="260"> <img src="docs/broken_bottom.jpg" alt="底面から見た元のキャップ" width="260">
+
 ## 出発点：手描きの見取り図
 
 壊れたキャップを測って、手元の封筒の裏に描いた図。これと壊れたキャップの写真だけを AI に渡した。
