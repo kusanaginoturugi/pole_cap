@@ -1,0 +1,4 @@
+体積      ref=9075.4 mm3  cand=9114.9 mm3
+差分体積  39.53 mm3（ref の 0.44%）
+外形のずれ 最大 0.000 mm
+RESULT FAIL

@@ -1,0 +1,1 @@
+ERROR: The given mesh is not closed! Unable to convert to CGAL_Nef_Polyhedron.
