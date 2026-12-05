@@ -7,6 +7,7 @@ PROMPT.md をそのまま最初の指示として送る。やり取りは transc
 使い方: agent.py <作業ディレクトリ> <モデル名> [--url URL] [--max-steps N] [--openscad] [--verify]
   --openscad を付けたときだけ、OpenSCAD で書き出して確かめるツールを渡す
   --verify を付けると、報告前に必ず run_openscad で確かめるよう指示を足す（--openscad も有効になる）
+  --reasoning-budget N で、1 回の返事の推論（考える過程）を N トークンまでに制限する
 """
 import argparse
 import json
@@ -96,9 +97,13 @@ class Tools:
                 + (f"警告・エラー:\n{log}" if log else "警告なし"))
 
 
-def chat(url, model, messages, tools, max_tokens):
-    body = json.dumps({"model": model, "messages": messages, "tools": tools,
-                       "max_tokens": max_tokens}).encode()
+def chat(url, model, messages, tools, max_tokens, reasoning_budget=None):
+    body = {"model": model, "messages": messages, "tools": tools, "max_tokens": max_tokens}
+    if reasoning_budget is not None:
+        # 推論（考える過程）の長さに上限をかける。達したら終了タグの前に一言差し込んで答えに移らせる
+        body["reasoning_budget_tokens"] = reasoning_budget
+        body["reasoning_budget_message"] = "考えるのはここまでにして、次の行動を決めます。"
+    body = json.dumps(body).encode()
     req = urllib.request.Request(url, body, {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=1800) as r:
         return json.load(r)
@@ -113,6 +118,7 @@ def main():
     ap.add_argument("--max-tokens", type=int, default=8192)
     ap.add_argument("--openscad", action="store_true")
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--reasoning-budget", type=int, default=None)
     a = ap.parse_args()
     a.openscad = a.openscad or a.verify
 
@@ -123,7 +129,7 @@ def main():
     messages = [{"role": "system", "content": SYSTEM + (VERIFY if a.verify else "")},
                 {"role": "user", "content": prompt}]
     log = open(root / "transcript.md", "w")
-    log.write(f"# {a.model} / {root.name}\n\n- OpenSCAD ツール: {'あり' if a.openscad else 'なし'}\n- 確かめの強制: {'あり' if a.verify else 'なし'}\n\n## 依頼\n\n{prompt}\n")
+    log.write(f"# {a.model} / {root.name}\n\n- OpenSCAD ツール: {'あり' if a.openscad else 'なし'}\n- 確かめの強制: {'あり' if a.verify else 'なし'}\n- 推論の上限: {a.reasoning_budget if a.reasoning_budget is not None else 'なし'}\n\n## 依頼\n\n{prompt}\n")
     t0, tokens, calls = time.time(), 0, 0
 
     def out(s):
@@ -134,7 +140,7 @@ def main():
     final, cutoffs = None, 0
     for step in range(1, a.max_steps + 1):
         try:
-            res = chat(a.url, a.model, messages, defs, a.max_tokens)
+            res = chat(a.url, a.model, messages, defs, a.max_tokens, a.reasoning_budget)
         except Exception as e:  # コンテキスト超過など。サーバーの言い分を残して終わる
             detail = e.read().decode(errors="replace")[:500] if hasattr(e, "read") else ""
             out(f"\n## [{step}] サーバーエラーで中断\n\n{e}\n{detail}")

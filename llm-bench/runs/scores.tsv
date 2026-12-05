@@ -29,3 +29,13 @@ date	model	task	result	auto_pt	minutes
 2026-12-05 16:26	gemma-4-E4B-it-qat_verify	T4	FAIL	0	81
 2026-12-05 16:26	ornith-1.0-9b	T4	FAIL	0	51
 2026-12-05 16:26	ornith-1.0-9b_verify	T4	FAIL	0	18
+2026-12-05 17:27	nemotron-3-nano-30b-a3b	T1	PASS	2	0
+2026-12-05 17:34	nemotron-3-nano-30b-a3b	T2	FAIL	0	6
+2026-12-05 17:37	nemotron-3-nano-30b-a3b	T3	FAIL	0	3
+2026-12-05 17:43	nemotron-3-nano-30b-a3b	T4	FAIL	0	5
+2026-12-05 17:48	nemotron-3-nano-30b-a3b	T5	FAIL	0	5
+2026-12-05 17:49	nemotron-3-nano-30b-a3b_verify	T1	PASS	2	1
+2026-12-05 17:59	nemotron-3-nano-30b-a3b_verify	T2	FAIL	0	10
+2026-12-05 18:10	nemotron-3-nano-30b-a3b_verify	T3	FAIL	0	10
+2026-12-05 18:15	nemotron-3-nano-30b-a3b_verify	T4	FAIL	0	5
+2026-12-05 18:20	nemotron-3-nano-30b-a3b_verify	T5	PASS	2	4
