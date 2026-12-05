@@ -9,6 +9,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 [ $# -ge 1 ] || { sed -n '2,7p' "$0" >&2; exit 1; }
 stl=$(realpath "$1") n=${2:-1} cfg=$(realpath "${3:-$here/kp3s_pla_0.20mm.json}")
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"  # orca-slicer は今いる場所にログ（00000.log・result.json）を置くので
 
 # 1. 既定設定で 3MF を作る（並べるのもここで）
 set --
