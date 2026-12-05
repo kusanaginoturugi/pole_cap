@@ -131,18 +131,34 @@ def main():
         log.write(s + "\n")
         log.flush()
 
-    final = None
+    final, cutoffs = None, 0
     for step in range(1, a.max_steps + 1):
-        res = chat(a.url, a.model, messages, defs, a.max_tokens)
+        try:
+            res = chat(a.url, a.model, messages, defs, a.max_tokens)
+        except Exception as e:  # コンテキスト超過など。サーバーの言い分を残して終わる
+            detail = e.read().decode(errors="replace")[:500] if hasattr(e, "read") else ""
+            out(f"\n## [{step}] サーバーエラーで中断\n\n{e}\n{detail}")
+            break
         tokens += res.get("usage", {}).get("completion_tokens", 0)
-        msg = res["choices"][0]["message"]
+        choice = res["choices"][0]
+        msg = choice["message"]
         tcs = msg.get("tool_calls") or []
-        messages.append({"role": "assistant", "content": msg.get("content") or "",
+        content = (msg.get("content") or "").strip()
+        # 推論（考える過程）で出力の上限を使い切ると、答えもツール呼び出しも空で返ってくる。
+        # それを最終報告と見なすとモデルの実力ではなくエージェントの都合で失敗するので、促して続けさせる
+        if not tcs and (choice.get("finish_reason") == "length" or not content):
+            cutoffs += 1
+            out(f"\n## [{step}] 出力の上限で切れた（{choice.get('finish_reason')}）。続きを促す")
+            messages.append({"role": "user", "content":
+                             "考える量が上限に達して、返事が途中で切れました。考えるのは短くして、"
+                             "次にやること（ツール呼び出し）か最終報告だけを出してください。"})
+            continue
+        messages.append({"role": "assistant", "content": content,
                          **({"tool_calls": tcs} if tcs else {})})
-        if msg.get("content"):
-            out(f"\n## [{step}] LLM\n\n{msg['content'].strip()}")
+        if content:
+            out(f"\n## [{step}] LLM\n\n{content}")
         if not tcs:
-            final = msg.get("content") or ""
+            final = content
             break
         for tc in tcs:
             calls += 1
@@ -160,8 +176,8 @@ def main():
         out(f"\n## 打ち切り\n\n{a.max_steps} ステップで終わらなかった")
 
     secs = time.time() - t0
-    out(f"\n## 集計\n\n- ステップ {step}、ツール呼び出し {calls} 回、生成トークン {tokens}、{secs:.0f} 秒"
-        f"\n- 終了: {'最終報告あり' if final is not None else '打ち切り'}")
+    out(f"\n## 集計\n\n- ステップ {step}、ツール呼び出し {calls} 回、生成トークン {tokens}、{secs:.0f} 秒、上限切れ {cutoffs} 回"
+        f"\n- 終了: {'最終報告あり' if final is not None else '最終報告なし（打ち切り・中断）'}")
     (root / "messages.json").write_text(json.dumps(messages, ensure_ascii=False, indent=1))
 
 

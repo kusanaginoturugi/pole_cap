@@ -1,0 +1,4 @@
+体積      ref=9114.9 mm3  cand=9114.9 mm3
+差分体積  0.00 mm3（ref の 0.00%）
+外形のずれ 最大 0.000 mm
+RESULT PASS
