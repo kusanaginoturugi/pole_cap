@@ -4,8 +4,9 @@
 作業ディレクトリ（new-run.sh で作ったもの）の中だけを触れるツールを渡し、
 PROMPT.md をそのまま最初の指示として送る。やり取りは transcript.md に残す。
 
-使い方: agent.py <作業ディレクトリ> <モデル名> [--url URL] [--max-steps N] [--openscad]
+使い方: agent.py <作業ディレクトリ> <モデル名> [--url URL] [--max-steps N] [--openscad] [--verify]
   --openscad を付けたときだけ、OpenSCAD で書き出して確かめるツールを渡す
+  --verify を付けると、報告前に必ず run_openscad で確かめるよう指示を足す（--openscad も有効になる）
 """
 import argparse
 import json
@@ -20,6 +21,13 @@ import urllib.request
 SYSTEM = """あなたはファイルを編集できるコーディングアシスタントです。
 ツールを使って作業ディレクトリのファイルを読み書きし、ユーザーの依頼をこなしてください。
 作業が終わったら、ツールを呼ばずに最終報告だけを返してください。"""
+
+VERIFY = """
+
+重要: .scad ファイルを書き換えたら、報告する前に必ず run_openscad で書き出して確かめてください。
+エラーや警告が出たら直して、もう一度 run_openscad で確かめてください。
+外形（バウンディングボックス）が依頼どおりの寸法になっているかも確認してください。
+一度も run_openscad を成功させずに報告してはいけません。"""
 
 
 def tool_defs(openscad):
@@ -104,15 +112,18 @@ def main():
     ap.add_argument("--max-steps", type=int, default=25)
     ap.add_argument("--max-tokens", type=int, default=8192)
     ap.add_argument("--openscad", action="store_true")
+    ap.add_argument("--verify", action="store_true")
     a = ap.parse_args()
+    a.openscad = a.openscad or a.verify
 
     root = pathlib.Path(a.dir).resolve()
     tools = Tools(root)
     defs = tool_defs(a.openscad)
     prompt = (root / "PROMPT.md").read_text()
-    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]
+    messages = [{"role": "system", "content": SYSTEM + (VERIFY if a.verify else "")},
+                {"role": "user", "content": prompt}]
     log = open(root / "transcript.md", "w")
-    log.write(f"# {a.model} / {root.name}\n\n- OpenSCAD ツール: {'あり' if a.openscad else 'なし'}\n\n## 依頼\n\n{prompt}\n")
+    log.write(f"# {a.model} / {root.name}\n\n- OpenSCAD ツール: {'あり' if a.openscad else 'なし'}\n- 確かめの強制: {'あり' if a.verify else 'なし'}\n\n## 依頼\n\n{prompt}\n")
     t0, tokens, calls = time.time(), 0, 0
 
     def out(s):

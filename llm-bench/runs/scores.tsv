@@ -4,3 +4,8 @@ date	model	task	result	auto_pt	minutes
 2026-12-05 14:54	gemma-4-E4B-it-qat	T3	FAIL	0	0
 2026-12-05 14:55	gemma-4-E4B-it-qat	T4	FAIL	0	1
 2026-12-05 14:56	gemma-4-E4B-it-qat	T5	FAIL	0	0
+2026-12-05 14:59	gemma-4-E4B-it-qat_verify	T1	PASS	2	0
+2026-12-05 15:01	gemma-4-E4B-it-qat_verify	T2	FAIL	0	2
+2026-12-05 15:01	gemma-4-E4B-it-qat_verify	T3	FAIL	0	0
+2026-12-05 15:05	gemma-4-E4B-it-qat_verify	T4	FAIL	0	0
+2026-12-05 15:05	gemma-4-E4B-it-qat_verify	T5	FAIL	0	2
