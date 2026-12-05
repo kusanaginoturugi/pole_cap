@@ -17,9 +17,9 @@ fit       = 0;     // 嵌め合いのクリアランス（直径）。inner_d �
 // ---- 刻印（底面に彫り込み）----
 function f1(x) = x == floor(x) ? str(x, ".0") : str(x);  // 2 → "2.0"
 mark_lines = [str("ID", f1(inner_d)), str("W", f1(wall))];  // 1 行ずつ
-mark_size  = 4.5;  // 文字の高さ
-mark_depth = 0.6;  // 彫りの深さ（底の厚み floor_t より十分小さく）
-mark_font  = "Liberation Sans:style=Bold";
+mark_size  = 6.5;  // 文字の高さ（4.5 は 1 層目の潰れで読めなかったので 6.5 に）
+mark_depth = 1.0;  // 彫りの深さ（底の厚み floor_t より十分小さく。0.6 では埋まった）
+mark_font  = "Noto Sans CJK JP:style=Black";  // 線が太いほど潰れても溝が残る
 
 $fn = 128;
 
