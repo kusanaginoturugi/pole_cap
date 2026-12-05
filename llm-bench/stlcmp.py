@@ -152,7 +152,8 @@ def side_mark(ref, cand, plain, ro):
     for name, ok, info in checks:
         print(f"[{'OK' if ok else 'NG'}] {name}: {info}")
     n_ok = sum(ok for _, ok, _ in checks)
-    print("RESULT", verdict(n_ok == len(checks), checks[0][1] and checks[1][1] and n_ok >= 3))
+    # 底の刻印を消しただけで側面を彫っていないものは部分点にしない
+    print("RESULT", verdict(n_ok == len(checks), checks[0][1] and checks[1][1] and n_ok >= 3 and removed > 1.0))
 
 
 if __name__ == "__main__":
